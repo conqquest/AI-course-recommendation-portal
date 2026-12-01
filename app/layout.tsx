@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Inter, EB_Garamond, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { MobileNav } from "@/components/layout/MobileNav";
-import { FloatingAssistant } from "@/components/assistant/FloatingAssistant";
 
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+  display: "swap",
+});
+
+const ebGaramond = EB_Garamond({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-serif",
   display: "swap",
 });
 
@@ -19,14 +22,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CourseAI — AI Course Recommendation & Career Roadmap Platform",
+  title: "CourseAI — Curated Learning Archive & Recommendation Portal",
   description:
-    "Deterministic AI course recommendations, skill-gap analysis, and interactive career roadmaps. 100% local, zero tracking.",
-  openGraph: {
-    title: "CourseAI — AI Course Recommendation & Career Roadmap Platform",
-    description: "Transparent, deterministic skill-gap and course matching engine.",
-    type: "website",
-  },
+    "Editorial course recommendation & career archive interface built for a Golang backend.",
 };
 
 export default function RootLayout({
@@ -35,15 +33,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
-      <body className="min-h-screen flex flex-col font-sans pb-16 lg:pb-0">
-        <Navbar />
-        <main className="flex-1 max-w-content mx-auto w-full px-4 sm:px-6 py-6 sm:py-8">
-          {children}
-        </main>
-        <Footer />
-        <MobileNav />
-        <FloatingAssistant />
+    <html
+      lang="en"
+      className={`${inter.variable} ${ebGaramond.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="min-h-screen bg-[#1B1B1B] text-[#ECEAE4] font-sans selection:bg-[#D95338] selection:text-white">
+        {children}
       </body>
     </html>
   );

@@ -1,7 +1,6 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
-  darkMode: ["class"],
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -9,36 +8,20 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
+        serif: ["var(--font-serif)", "Georgia", "serif"],
+        mono: ["var(--font-mono)", "monospace"],
+      },
       colors: {
-        background: "var(--background)",
-        surface: "var(--surface)",
-        border: "var(--border)",
-        foreground: "var(--foreground)",
-        muted: "var(--muted-text)",
-        accent: {
-          DEFAULT: "var(--accent)",
-          soft: "var(--accent-soft)",
-          hover: "var(--accent-hover)",
-        },
-        success: "var(--success)",
-        warning: "var(--warning)",
-        danger: "var(--danger)",
-      },
-      borderRadius: {
-        card: "12px",
-        input: "8px",
-        button: "8px",
-        badge: "9999px",
-      },
-      maxWidth: {
-        content: "1120px",
-      },
-      letterSpacing: {
-        tightest: "-0.03em",
-        label: "0.06em",
+        canvas: "#1B1B1B",
+        ink: "#ECEAE4",
+        muted: "#8E8C86",
+        vermilion: "#D95338",
       },
     },
   },
   plugins: [],
 };
+
 export default config;

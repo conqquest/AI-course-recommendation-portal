@@ -3,76 +3,43 @@
 @tailwind utilities;
 
 :root {
-  --background: #FFFFFF;
-  --surface: #FAFAFA;
-  --border: #E7E7E9;
-  --foreground: #0A0A0B;
-  --muted-text: #6B6B73;
-  --accent: #2F5BFF;
-  --accent-soft: #EEF2FF;
-  --accent-hover: #2247D9;
-  --success: #16A34A;
-  --warning: #D97706;
-  --danger: #DC2626;
+  --canvas: #1c1c1c;
+  --ink: #eceae4;
+  --muted: #8e8c86;
+  --vermilion: #d95338;
+  --border: rgba(255, 255, 255, 0.22);
 }
 
-.dark {
-  --background: #0A0A0B;
-  --surface: #111113;
-  --border: #222226;
-  --foreground: #FAFAFA;
-  --muted-text: #8E8E98;
-  --accent: #6C8CFF;
-  --accent-soft: #141A33;
-  --accent-hover: #5074F5;
-  --success: #22C55E;
-  --warning: #F59E0B;
-  --danger: #EF4444;
+* {
+  box-sizing: border-box;
 }
 
-@layer base {
-  * {
-    @apply border-border;
-  }
-  body {
-    @apply bg-background text-foreground antialiased selection:bg-accent selection:text-white;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  }
-
-  h1, h2, h3, h4, h5, h6 {
-    @apply tracking-tight font-semibold text-foreground;
-  }
+html,
+body {
+  background-color: var(--canvas);
+  color: var(--ink);
+  min-height: 100%;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Reduced motion preference */
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+.vertical-spine-text {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
 }
 
-/* Print stylesheet for PDF generation */
-@media print {
-  header, footer, nav, button, .no-print {
-    display: none !important;
-  }
-  body {
-    background: #FFFFFF !important;
-    color: #000000 !important;
-    font-size: 12pt !important;
-  }
-  .print-page {
-    max-width: 100% !important;
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-  .card-print {
-    border: 1px solid #CCCCCC !important;
-    page-break-inside: avoid;
-    break-inside: avoid;
-    margin-bottom: 12pt !important;
-  }
+/* Subtle archival film grain overlay */
+.archival-grain {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Hide scrollbar for clean shelf navigation */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

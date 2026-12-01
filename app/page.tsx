@@ -1,81 +1,322 @@
-import Link from "next/link";
-import { TrackPicker } from "@/components/track/TrackPicker";
-import { Button } from "@/components/ui/button";
-import { ArrowRight, Compass, Sparkles, Shield, Cpu, Target, CheckCircle2 } from "lucide-react";
+"use client";
 
-export default function HomePage() {
+import * as React from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import {
+  fetchCoursesFromGo,
+  SHOWCASE_COURSES,
+  TRACK_FILTERS,
+} from "@/lib/api";
+import { CourseItem, TrackId } from "@/types";
+import { CourseSpine } from "@/components/CourseSpine";
+import { CourseCover } from "@/components/CourseCover";
+import { CourseModal, GoApiModal } from "@/components/CourseModal";
+
+export default function FrontPage() {
+  const [activeTrack, setActiveTrack] = React.useState<TrackId>("all");
+  const [courses, setCourses] = React.useState<CourseItem[]>(SHOWCASE_COURSES);
+  const [activeIndex, setActiveIndex] = React.useState<number>(5); // Default to crimson center cover
+  const [apiSource, setApiSource] = React.useState<
+    "golang-api" | "preview-fallback"
+  >("preview-fallback");
+  const [inspectCourse, setInspectCourse] = React.useState<CourseItem | null>(
+    null
+  );
+  const [apiModalOpen, setApiModalOpen] = React.useState<boolean>(false);
+
+  const loadFromGo = React.useCallback(async (track: TrackId) => {
+    const res = await fetchCoursesFromGo(track);
+    setCourses(res.items);
+    setApiSource(res.source);
+    if (track === "all" && res.items.length > 5) {
+      setActiveIndex(5);
+    } else {
+      setActiveIndex(Math.floor(res.items.length / 2));
+    }
+  }, []);
+
+  React.useEffect(() => {
+    loadFromGo(activeTrack);
+  }, [activeTrack, loadFromGo]);
+
+  const handlePrev = React.useCallback(() => {
+    setCourses((prevCourses) => {
+      if (prevCourses.length === 0) return prevCourses;
+      setActiveIndex((prevIdx) =>
+        prevIdx <= 0 ? prevCourses.length - 1 : prevIdx - 1
+      );
+      return prevCourses;
+    });
+  }, []);
+
+  const handleNext = React.useCallback(() => {
+    setCourses((prevCourses) => {
+      if (prevCourses.length === 0) return prevCourses;
+      setActiveIndex((prevIdx) =>
+        prevIdx >= prevCourses.length - 1 ? 0 : prevIdx + 1
+      );
+      return prevCourses;
+    });
+  }, []);
+
+  // Keyboard navigation (Left / Right arrows + Escape)
+  React.useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (inspectCourse || apiModalOpen) {
+        if (e.key === "Escape") {
+          setInspectCourse(null);
+          setApiModalOpen(false);
+        }
+        return;
+      }
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        handlePrev();
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        handleNext();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [handlePrev, handleNext, inspectCourse, apiModalOpen]);
+
+  const safeIndex =
+    courses.length > 0 ? Math.min(activeIndex, courses.length - 1) : 0;
+  const activeCourse = courses[safeIndex] || null;
+
+  const leftSpines = courses.slice(0, safeIndex);
+  const rightSpines = courses.slice(safeIndex + 1);
+
   return (
-    <div className="space-y-12 sm:space-y-16">
-      {/* Editorial Hero */}
-      <section className="text-center max-w-3xl mx-auto space-y-4 pt-4 sm:pt-8">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-border bg-surface text-muted text-xs">
-          <Sparkles className="h-3.5 w-3.5 text-accent" />
-          <span>Transparent, Deterministic Course & Roadmap Recommendation</span>
-        </div>
+    <div className="min-h-screen w-full bg-[#1C1C1C] archival-grain text-[#ECEAE4] flex flex-col justify-between overflow-hidden select-none">
+      {/* ================================================================ */}
+      {/* TOP BAR                                                          */}
+      {/* ================================================================ */}
+      <header className="w-full max-w-[1360px] mx-auto px-5 sm:px-10 pt-6 sm:pt-8 pb-3 flex items-center justify-between gap-4">
+        {/* Left Rectangular Button */}
+        <button
+          type="button"
+          onClick={() => {
+            if (activeTrack !== "all") {
+              setActiveTrack("all");
+            } else {
+              setApiModalOpen(true);
+            }
+          }}
+          className="border border-white/30 px-3 py-1.5 text-[10px] font-mono tracking-[0.14em] uppercase text-[#D8D6D0] hover:border-white hover:text-white transition-colors"
+        >
+          {activeTrack !== "all" ? "BACK / 戻る" : "BACK / 背面"}
+        </button>
 
-        <h1 className="text-3xl sm:text-5xl font-semibold tracking-tightest text-foreground leading-[1.15]">
-          What do you want to learn?
-        </h1>
+        {/* Center Bilingual Brand Seal */}
+        <div className="flex items-center gap-2">
+          {/* Crimson Kanji-style Stamp */}
+          <div
+            aria-hidden="true"
+            className="grid grid-cols-2 gap-[1px] text-[#D95338] font-serif font-bold text-[12px] sm:text-[13px] leading-[1.02] tracking-tighter"
+          >
+            <span>課</span>
+            <span>知</span>
+            <span>程</span>
+            <span>能</span>
+          </div>
 
-        <p className="text-base sm:text-lg text-muted max-w-2xl mx-auto leading-relaxed">
-          Select your primary learning track below. CourseAI analyzes your skill gap, filters out the noise, and maps the shortest path to your target career role.
-        </p>
-      </section>
-
-      {/* Track Selection Section */}
-      <section className="space-y-4">
-        <div className="flex items-center justify-between border-b border-border/80 pb-3">
-          <div>
-            <h2 className="text-base sm:text-lg font-semibold text-foreground">
-              Choose your primary track
-            </h2>
-            <p className="text-xs text-muted">
-              Select one main focus. You can switch tracks or add secondary interests at any time.
-            </p>
+          <div className="flex flex-col text-left leading-[1.08] font-sans font-semibold text-[10px] sm:text-[11px] tracking-[0.16em] uppercase text-[#F4F2ED]">
+            <span>COURSE</span>
+            <span>PORTAL</span>
           </div>
         </div>
 
-        <TrackPicker />
-      </section>
-
-      {/* Value Pillars */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-8 border-t border-border/60">
-        <div className="p-5 rounded-card border border-border bg-background space-y-2">
-          <div className="h-8 w-8 rounded-lg bg-surface border border-border flex items-center justify-center text-accent">
-            <Cpu className="h-4 w-4" />
-          </div>
-          <h3 className="font-semibold text-sm text-foreground">
-            Deterministic Match Engine
-          </h3>
-          <p className="text-xs text-muted leading-relaxed">
-            Every match score is computed transparently across 7 weighted dimensions: skill gap, difficulty fit, career goal, budget, and time commitment.
-          </p>
+        {/* Right Career / Catalog Span Metadata */}
+        <div className="hidden sm:block text-[10px] font-mono tracking-[0.14em] uppercase text-[#A4A29C]">
+          CAREER 2024~2026年
         </div>
-
-        <div className="p-5 rounded-card border border-border bg-background space-y-2">
-          <div className="h-8 w-8 rounded-lg bg-surface border border-border flex items-center justify-center text-accent">
-            <Target className="h-4 w-4" />
-          </div>
-          <h3 className="font-semibold text-sm text-foreground">
-            Targeted Skill-Gap Analysis
-          </h3>
-          <p className="text-xs text-muted leading-relaxed">
-            See exactly what skills you have and what you are missing compared to real-world job roles like Junior Android Engineer or Frontend Developer.
-          </p>
+        <div className="sm:hidden text-[10px] font-mono tracking-[0.12em] uppercase text-[#A4A29C]">
+          2024~2026
         </div>
+      </header>
 
-        <div className="p-5 rounded-card border border-border bg-background space-y-2">
-          <div className="h-8 w-8 rounded-lg bg-surface border border-border flex items-center justify-center text-accent">
-            <Shield className="h-4 w-4" />
+      {/* ================================================================ */}
+      {/* CENTER ARCHIVE STAGE                                             */}
+      {/* ================================================================ */}
+      <main className="flex-1 flex flex-col items-center justify-center w-full py-4 sm:py-6">
+        {/* Segmented Track Filter Bar */}
+        <nav
+          aria-label="Course track filter"
+          className="mb-8 sm:mb-10 px-4 max-w-full overflow-x-auto no-scrollbar"
+        >
+          <div className="inline-flex border border-white/30 divide-x divide-white/30">
+            {TRACK_FILTERS.map((filter) => {
+              const isActive = activeTrack === filter.id;
+              return (
+                <button
+                  key={filter.id}
+                  type="button"
+                  onClick={() => setActiveTrack(filter.id)}
+                  className={`px-2.5 sm:px-3.5 py-1 text-[9px] sm:text-[10px] font-mono tracking-[0.12em] uppercase whitespace-nowrap transition-colors ${
+                    isActive
+                      ? "bg-[#EAE8E3] text-[#1B1B1B] font-semibold"
+                      : "bg-transparent text-[#C4C2BC] hover:text-white hover:bg-white/5"
+                  }`}
+                >
+                  {filter.label}
+                </button>
+              );
+            })}
           </div>
-          <h3 className="font-semibold text-sm text-foreground">
-            100% Client-Side Privacy
-          </h3>
-          <p className="text-xs text-muted leading-relaxed">
-            Zero external tracking, no database, and no paid API tokens. Your assessment answers, progress, and uploaded resumes remain strictly in your browser.
-          </p>
-        </div>
-      </section>
+        </nav>
+
+        {/* Horizontal VHS Spines & Tilted Center Cover Shelf */}
+        {activeCourse ? (
+          <div className="relative w-full flex items-center justify-center px-2 sm:px-6 overflow-hidden min-h-[290px] sm:min-h-[340px]">
+            <div className="flex items-center justify-center gap-2.5 sm:gap-5 transition-all duration-300">
+              {/* Left Spines */}
+              <div className="hidden sm:flex items-center justify-end gap-2.5 sm:gap-4">
+                {leftSpines.slice(-5).map((course) => {
+                  const idx = courses.findIndex((c) => c.id === course.id);
+                  return (
+                    <CourseSpine
+                      key={course.id}
+                      course={course}
+                      onClick={() => setActiveIndex(idx)}
+                    />
+                  );
+                })}
+              </div>
+
+              {/* Mobile Left Preview (up to 2 spines) */}
+              <div className="flex sm:hidden items-center justify-end gap-2">
+                {leftSpines.slice(-2).map((course) => {
+                  const idx = courses.findIndex((c) => c.id === course.id);
+                  return (
+                    <CourseSpine
+                      key={course.id}
+                      course={course}
+                      onClick={() => setActiveIndex(idx)}
+                    />
+                  );
+                })}
+              </div>
+
+              {/* Center Active Tilted Cover Sleeve */}
+              <CourseCover
+                course={activeCourse}
+                onInspect={() => setInspectCourse(activeCourse)}
+              />
+
+              {/* Right Spines */}
+              <div className="hidden sm:flex items-center justify-start gap-2.5 sm:gap-4">
+                {rightSpines.slice(0, 5).map((course) => {
+                  const idx = courses.findIndex((c) => c.id === course.id);
+                  return (
+                    <CourseSpine
+                      key={course.id}
+                      course={course}
+                      onClick={() => setActiveIndex(idx)}
+                    />
+                  );
+                })}
+              </div>
+
+              {/* Mobile Right Preview (up to 2 spines) */}
+              <div className="flex sm:hidden items-center justify-start gap-2">
+                {rightSpines.slice(0, 2).map((course) => {
+                  const idx = courses.findIndex((c) => c.id === course.id);
+                  return (
+                    <CourseSpine
+                      key={course.id}
+                      course={course}
+                      onClick={() => setActiveIndex(idx)}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="py-20 text-xs font-mono text-[#8E8C86] uppercase tracking-widest">
+            No courses returned from Golang API
+          </div>
+        )}
+
+        {/* Active Item Title Block + Flanking Arrows */}
+        {activeCourse && (
+          <div className="w-full max-w-[1160px] mx-auto px-6 sm:px-12 mt-6 sm:mt-8 flex items-center justify-between gap-4">
+            <button
+              type="button"
+              onClick={handlePrev}
+              aria-label="Previous course"
+              className="p-2 text-[#A6A49E] hover:text-white transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-white/40"
+            >
+              <ArrowLeft className="h-4 w-4 stroke-[1.5]" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setInspectCourse(activeCourse)}
+              className="group text-center focus:outline-none"
+            >
+              <h1 className="font-serif text-2xl sm:text-[28px] font-normal tracking-tight text-[#F2F0EB] group-hover:text-white transition-colors">
+                {activeCourse.title}
+              </h1>
+              <p className="text-[10px] sm:text-[11px] font-mono tracking-[0.2em] uppercase text-[#D95338] mt-1.5">
+                {activeCourse.subtitle}
+                {activeCourse.japaneseTag
+                  ? ` / ${activeCourse.japaneseTag}`
+                  : ""}
+              </p>
+              <p className="text-[11px] font-mono text-[#A6A49E] mt-1 tracking-wider">
+                {activeCourse.year} · {activeCourse.durationHours} HRS ·{" "}
+                {activeCourse.priceUSD === 0
+                  ? "FREE"
+                  : `$${activeCourse.priceUSD}`}
+              </p>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleNext}
+              aria-label="Next course"
+              className="p-2 text-[#A6A49E] hover:text-white transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-white/40"
+            >
+              <ArrowRight className="h-4 w-4 stroke-[1.5]" />
+            </button>
+          </div>
+        )}
+      </main>
+
+      {/* ================================================================ */}
+      {/* BOTTOM FOOTER BAR                                                */}
+      {/* ================================================================ */}
+      <footer className="w-full max-w-[1360px] mx-auto px-5 sm:px-10 pb-5 sm:pb-7 pt-3 flex items-center justify-between text-[9px] sm:text-[10px] font-mono tracking-[0.14em] uppercase text-[#9A9892]">
+        <span>© ALL RIGHTS RESERVED.</span>
+
+        <button
+          type="button"
+          onClick={() => setApiModalOpen(true)}
+          className="hover:text-white transition-colors flex items-center gap-2"
+        >
+          <span
+            className={`inline-block w-1.5 h-1.5 rounded-full ${
+              apiSource === "golang-api" ? "bg-emerald-400" : "bg-[#D95338]"
+            }`}
+          />
+          <span>GO / API</span>
+        </button>
+      </footer>
+
+      {/* Modals */}
+      <CourseModal
+        course={inspectCourse}
+        onClose={() => setInspectCourse(null)}
+      />
+      <GoApiModal
+        open={apiModalOpen}
+        apiSource={apiSource}
+        onClose={() => setApiModalOpen(false)}
+        onRetry={() => loadFromGo(activeTrack)}
+      />
     </div>
   );
 }
