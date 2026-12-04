@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { CourseItem } from "@/types";
 import { GO_API_BASE_URL } from "@/lib/api";
-import { X, ArrowUpRight, Terminal, Server } from "lucide-react";
+import { X, ArrowUpRight, Terminal, Server, Star } from "lucide-react";
 
 interface CourseModalProps {
   course: CourseItem | null;
@@ -28,7 +29,8 @@ export function CourseModal({ course, onClose }: CourseModalProps) {
         <div className="flex items-start justify-between gap-4 border-b border-white/15 pb-4">
           <div>
             <div className="text-[10px] font-mono tracking-[0.18em] uppercase text-[#D95338]">
-              {course.subtitle} {course.japaneseTag ? `/ ${course.japaneseTag}` : ""}
+              {course.subtitle}{" "}
+              {course.japaneseTag ? `/ ${course.japaneseTag}` : ""}
             </div>
             <h2 className="font-serif text-2xl sm:text-3xl text-[#F5F3EE] mt-1 leading-tight">
               {course.title}
@@ -47,19 +49,30 @@ export function CourseModal({ course, onClose }: CourseModalProps) {
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-[11px] font-mono border-b border-white/15 pb-4">
           <div>
-            <span className="text-[#8E8C86] block uppercase text-[9px]">Provider</span>
+            <span className="text-[#8E8C86] block uppercase text-[9px]">
+              Provider
+            </span>
             <span className="text-[#ECEAE4]">{course.provider}</span>
           </div>
           <div>
-            <span className="text-[#8E8C86] block uppercase text-[9px]">Duration</span>
+            <span className="text-[#8E8C86] block uppercase text-[9px]">
+              Duration
+            </span>
             <span className="text-[#ECEAE4]">{course.durationHours} HRS</span>
           </div>
           <div>
-            <span className="text-[#8E8C86] block uppercase text-[9px]">Level</span>
-            <span className="text-[#ECEAE4]">{course.level}</span>
+            <span className="text-[#8E8C86] block uppercase text-[9px]">
+              User Rating
+            </span>
+            <span className="text-[#E2A03F] flex items-center gap-1">
+              <Star className="h-3 w-3 fill-current" />
+              {course.rating.toFixed(2)} ({course.ratingCount.toLocaleString()})
+            </span>
           </div>
           <div>
-            <span className="text-[#8E8C86] block uppercase text-[9px]">Price</span>
+            <span className="text-[#8E8C86] block uppercase text-[9px]">
+              Price
+            </span>
             <span className="text-[#D95338]">
               {course.priceUSD === 0 ? "FREE" : `$${course.priceUSD}`}
             </span>
@@ -87,9 +100,12 @@ export function CourseModal({ course, onClose }: CourseModalProps) {
         </div>
 
         <div className="pt-3 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <span className="text-[10px] font-mono text-[#8E8C86]">
-            ID: {course.id} · ★ {course.rating.toFixed(1)}
-          </span>
+          <Link
+            href={`/courses/${course.id}`}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-white/35 px-4 py-2 text-[10px] font-mono tracking-[0.15em] uppercase text-[#ECEAE4] hover:border-white hover:text-white transition-colors"
+          >
+            <span>Dossier & Rate ★</span>
+          </Link>
 
           <a
             href={course.url}
@@ -138,10 +154,10 @@ export function GoApiModal({
             <Server className="h-4 w-4 text-[#D95338]" />
             <div>
               <span className="text-[10px] font-mono tracking-[0.18em] uppercase text-[#D95338] block">
-                Golang Integration
+                Golang Backend Service
               </span>
               <h2 className="font-serif text-2xl text-[#F5F3EE]">
-                Frontend → Go API Contract
+                Frontend → Go REST API
               </h2>
             </div>
           </div>
@@ -174,14 +190,15 @@ export function GoApiModal({
         <div className="space-y-2 text-xs text-[#C8C6C0]">
           <p className="font-mono text-[11px] text-[#ECEAE4] flex items-center gap-1.5">
             <Terminal className="h-3.5 w-3.5 text-[#D95338]" />
-            Expected Endpoints in your Go Server:
+            Active Endpoints in <code className="text-[#D95338]">backend/</code>:
           </p>
           <pre className="bg-[#121213] border border-white/15 p-3.5 text-[11px] font-mono text-[#D5D3CD] overflow-x-auto leading-relaxed">
-{`GET  /api/courses?track=web   -> []CourseItem
-POST /api/recommend           -> []CourseItem
-
-// Configure custom Go URL in .env.local:
-NEXT_PUBLIC_GO_API_URL=http://localhost:8080`}
+{`GET  /api/health
+GET  /api/courses?track=web&q=...&sort=rating
+GET  /api/courses/{id}
+POST /api/courses/{id}/rate   (live user ratings)
+POST /api/recommend           (ranked matches)
+GET  /api/roadmap?track=web   (sequential phases)`}
           </pre>
         </div>
 
@@ -191,7 +208,7 @@ NEXT_PUBLIC_GO_API_URL=http://localhost:8080`}
             onClick={onRetry}
             className="border border-white/30 px-4 py-2 text-[10px] font-mono tracking-[0.14em] uppercase hover:border-white hover:text-white transition-colors"
           >
-            Test Go Connection
+            Reconnect Go
           </button>
           <button
             type="button"

@@ -1,62 +1,62 @@
-# CourseAI — Archival Course Portal Frontend
+# CourseAI — Archival Course Portal & Golang Recommendation Engine
 
-Pure Next.js + TypeScript + Tailwind CSS frontend shell designed for a custom **Golang backend**.
-
-All JavaScript/Node backend logic, scoring engines, resume parsers, and local databases have been removed so you can plug in your own Go services cleanly.
+An archival editorial course recommendation portal built with a **Next.js frontend** and a separate **Golang backend** in `backend/`.
 
 ---
 
-## Structure
+## Architecture
 
 ```
-.
-├── app/
-│   ├── layout.tsx       # Root layout (Inter, EB Garamond, JetBrains Mono)
-│   ├── globals.css      # Dark archival canvas tokens (#1C1C1C)
-│   ├── page.tsx         # Interactive spine shelf & tilted slipcase front page
-│   ├── error.tsx        # Error boundary
-│   └── not-found.tsx    # 404 page
-├── components/
-│   ├── CourseSpine.tsx  # Vertical archival spine component
-│   ├── CourseCover.tsx  # Tilted center slipcase + cover art component
-│   └── CourseModal.tsx  # Course inspector & Go API contract dialog
-├── lib/
-│   ├── api.ts           # Go backend REST client + UI fallback showcase items
-│   └── utils.ts         # Utility formatters
-└── types/
-    └── index.ts         # Shared TypeScript interfaces matching Go JSON responses
+AI-course-recommendation-portal/
+├── app/                     # Next.js App Router Frontend (Archival #1C1C1C theme)
+│   ├── page.tsx             # Interactive VHS-spine horizontal shelf & tilted slipcase cover
+│   ├── catalog/page.tsx     # Full course archive with search, track/level filters & rating sort
+│   ├── courses/[id]/page.tsx# Course dossier + live 1–5 star user rating & review form
+│   ├── recommend/page.tsx   # Recommendation studio powered by Go POST /api/recommend
+│   └── roadmap/page.tsx     # Sequential career roadmap phases powered by Go GET /api/roadmap
+├── components/              # CourseSpine, CourseCover, CourseModal, ArchiveChrome
+├── lib/api.ts               # Typed REST client talking to Golang (:8080)
+└── backend/                 # Separate Golang HTTP service (pure Go 1.22+ stdlib)
+    ├── main.go              # Server entrypoint on :8080 with CORS middleware
+    ├── models/course.go     # Course, UserRating, RecommendationResult, Roadmap structs
+    ├── data/seed.go         # 30 curated real internet courses + initial community reviews
+    ├── store/store.go       # Thread-safe store persisting user ratings to data/ratings.json
+    ├── engine/recommend.go  # Scoring engine & sequential roadmap builder
+    ├── handlers/handlers.go # REST API handlers
+    └── main_test.go         # Go unit tests
 ```
 
 ---
 
-## Connecting Your Golang Backend
+## Running Both Services
 
-Set `NEXT_PUBLIC_GO_API_URL` in `.env.local` (defaults to `http://localhost:8080`):
-
-```env
-NEXT_PUBLIC_GO_API_URL=http://localhost:8080
+### 1. Start the Golang Backend (`:8080`)
+```bash
+cd backend
+go test ./...
+go run .
 ```
 
-### Expected Go Endpoints
-
-- `GET /api/courses?track=<track>` → returns `[]CourseItem` JSON array
-- `POST /api/recommend` → accepts `RecommendRequest` and returns ranked `[]CourseItem`
-
-While your Go server is offline, the frontend automatically renders static UI preview items so you can design and verify the interface immediately.
-
----
-
-## Running Locally
-
+### 2. Start the Next.js Frontend (`:3000` or `:3001`)
 ```bash
 npm install
 npm run dev
 ```
 
-Verify types, lint, and production build:
-
-```bash
-npm run typecheck
-npm run lint
-npm run build
+*(Optional)* Configure a custom backend URL in `.env.local`:
+```env
+NEXT_PUBLIC_GO_API_URL=http://localhost:8080
 ```
+
+---
+
+## Golang API Endpoints
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/health` | Service status & loaded course count |
+| `GET` | `/api/courses` | Filter by `?track=`, `?q=`, `?level=`, `?sort=rating\|reviews\|duration\|newest` |
+| `GET` | `/api/courses/{id}` | Single course dossier, star breakdown, reviews, and related courses |
+| `POST` | `/api/courses/{id}/rate` | Submit a 1–5 star user rating + review (recalculates live average) |
+| `POST` | `/api/recommend` | Compute ranked course matches (`0–100`) with score breakdown & warnings |
+| `GET` | `/api/roadmap?track=` | Return sequential career roadmap phases and capstones |

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "rev-05",
+    "courseId": "ai-andrew-ng-ml",
+    "author": "Daniel Kim",
+    "role": "ML Intern",
+    "stars": 5,
+    "comment": "Crystal clear math intuition without getting lost in dry proofs.",
+    "createdAt": "2025-02-22T11:20:00Z"
+  },
+  {
+    "id": "rev-06",
+    "courseId": "cyber-tryhackme-jr",
+    "author": "Elena Rostova",
+    "role": "SOC Analyst",
+    "stars": 5,
+    "comment": "Browser-based labs make Nmap and Burp Suite practice effortless.",
+    "createdAt": "2025-01-11T19:05:00Z"
+  },
+  {
+    "id": "rev-07",
+    "courseId": "cloud-kodekloud-k8s",
+    "author": "Arjun Mehta",
+    "role": "DevOps Engineer",
+    "stars": 5,
+    "comment": "Passed CKA on my first attempt strictly using these interactive cluster labs.",
+    "createdAt": "2025-03-08T08:45:00Z"
+  },
+  {
+    "id": "rev-08",
+    "courseId": "web-odin-foundations",
+    "author": "Hannah Brooks",
+    "role": "Frontend Dev",
+    "stars": 5,
+    "comment": "Forces you to use real Git and VS Code early instead of staying in browser sandboxes.",
+    "createdAt": "2025-02-18T13:10:00Z"
+  },
+  {
+    "id": "rev-01",
+    "courseId": "android-google-compose",
+    "author": "Kenji Sato",
+    "role": "Junior Android Dev",
+    "stars": 5,
+    "comment": "Best free resource for learning Jetpack Compose from scratch. State hoisting finally clicked.",
+    "createdAt": "2025-02-14T10:30:00Z"
+  },
+  {
+    "id": "rev-02",
+    "courseId": "android-google-compose",
+    "author": "Maya Patel",
+    "role": "CS Student",
+    "stars": 5,
+    "comment": "The codelabs and Material 3 sections are super clear and practical.",
+    "createdAt": "2025-03-01T14:15:00Z"
+  },
+  {
+    "id": "rev-03",
+    "courseId": "web-fullstackopen",
+    "author": "Lucas Weber",
+    "role": "Full-Stack Engineer",
+    "stars": 5,
+    "comment": "Unmatched university-grade depth on React, TypeScript, testing, and Docker.",
+    "createdAt": "2025-01-20T09:00:00Z"
+  },
+  {
+    "id": "rev-04",
+    "courseId": "web-cs50x",
+    "author": "Priya Nair",
+    "role": "Software Apprentice",
+    "stars": 5,
+    "comment": "David Malan's lectures changed how I think about algorithms and memory.",
+    "createdAt": "2025-02-05T16:40:00Z"
+  }
+]

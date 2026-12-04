@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import {
   fetchCoursesFromGo,
@@ -15,7 +16,7 @@ import { CourseModal, GoApiModal } from "@/components/CourseModal";
 export default function FrontPage() {
   const [activeTrack, setActiveTrack] = React.useState<TrackId>("all");
   const [courses, setCourses] = React.useState<CourseItem[]>(SHOWCASE_COURSES);
-  const [activeIndex, setActiveIndex] = React.useState<number>(5); // Default to crimson center cover
+  const [activeIndex, setActiveIndex] = React.useState<number>(4);
   const [apiSource, setApiSource] = React.useState<
     "golang-api" | "preview-fallback"
   >("preview-fallback");
@@ -25,11 +26,17 @@ export default function FrontPage() {
   const [apiModalOpen, setApiModalOpen] = React.useState<boolean>(false);
 
   const loadFromGo = React.useCallback(async (track: TrackId) => {
-    const res = await fetchCoursesFromGo(track);
+    const res = await fetchCoursesFromGo({ track });
     setCourses(res.items);
     setApiSource(res.source);
-    if (track === "all" && res.items.length > 5) {
-      setActiveIndex(5);
+    if (track === "all") {
+      // Center on Android Basics with Compose (the crimson cover) if available
+      const composeIdx = res.items.findIndex(
+        (c) => c.id === "android-google-compose"
+      );
+      setActiveIndex(
+        composeIdx >= 0 ? composeIdx : Math.floor(res.items.length / 2)
+      );
     } else {
       setActiveIndex(Math.floor(res.items.length / 2));
     }
@@ -59,7 +66,6 @@ export default function FrontPage() {
     });
   }, []);
 
-  // Keyboard navigation (Left / Right arrows + Escape)
   React.useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (inspectCourse || apiModalOpen) {
@@ -111,7 +117,6 @@ export default function FrontPage() {
 
         {/* Center Bilingual Brand Seal */}
         <div className="flex items-center gap-2">
-          {/* Crimson Kanji-style Stamp */}
           <div
             aria-hidden="true"
             className="grid grid-cols-2 gap-[1px] text-[#D95338] font-serif font-bold text-[12px] sm:text-[13px] leading-[1.02] tracking-tighter"
@@ -128,12 +133,23 @@ export default function FrontPage() {
           </div>
         </div>
 
-        {/* Right Career / Catalog Span Metadata */}
-        <div className="hidden sm:block text-[10px] font-mono tracking-[0.14em] uppercase text-[#A4A29C]">
-          CAREER 2024~2026年
-        </div>
-        <div className="sm:hidden text-[10px] font-mono tracking-[0.12em] uppercase text-[#A4A29C]">
-          2024~2026
+        {/* Right Nav + Career Span */}
+        <div className="flex items-center gap-4 text-[10px] font-mono tracking-[0.14em] uppercase text-[#A4A29C]">
+          <nav className="hidden md:flex items-center gap-3">
+            <Link href="/catalog" className="hover:text-white transition-colors">
+              CATALOG
+            </Link>
+            <span className="text-white/25">/</span>
+            <Link href="/recommend" className="hover:text-white transition-colors">
+              RECOMMEND
+            </Link>
+            <span className="text-white/25">/</span>
+            <Link href="/roadmap" className="hover:text-white transition-colors">
+              ROADMAP
+            </Link>
+          </nav>
+          <span className="hidden lg:inline text-white/25">·</span>
+          <span className="hidden sm:inline">2024~2026年</span>
         </div>
       </header>
 
@@ -185,7 +201,7 @@ export default function FrontPage() {
                 })}
               </div>
 
-              {/* Mobile Left Preview (up to 2 spines) */}
+              {/* Mobile Left Preview */}
               <div className="flex sm:hidden items-center justify-end gap-2">
                 {leftSpines.slice(-2).map((course) => {
                   const idx = courses.findIndex((c) => c.id === course.id);
@@ -219,7 +235,7 @@ export default function FrontPage() {
                 })}
               </div>
 
-              {/* Mobile Right Preview (up to 2 spines) */}
+              {/* Mobile Right Preview */}
               <div className="flex sm:hidden items-center justify-start gap-2">
                 {rightSpines.slice(0, 2).map((course) => {
                   const idx = courses.findIndex((c) => c.id === course.id);
@@ -236,7 +252,7 @@ export default function FrontPage() {
           </div>
         ) : (
           <div className="py-20 text-xs font-mono text-[#8E8C86] uppercase tracking-widest">
-            No courses returned from Golang API
+            No courses found
           </div>
         )}
 
@@ -252,27 +268,29 @@ export default function FrontPage() {
               <ArrowLeft className="h-4 w-4 stroke-[1.5]" />
             </button>
 
-            <button
-              type="button"
-              onClick={() => setInspectCourse(activeCourse)}
-              className="group text-center focus:outline-none"
-            >
-              <h1 className="font-serif text-2xl sm:text-[28px] font-normal tracking-tight text-[#F2F0EB] group-hover:text-white transition-colors">
-                {activeCourse.title}
-              </h1>
-              <p className="text-[10px] sm:text-[11px] font-mono tracking-[0.2em] uppercase text-[#D95338] mt-1.5">
+            <div className="text-center space-y-1">
+              <Link
+                href={`/courses/${activeCourse.id}`}
+                className="group inline-block focus:outline-none"
+              >
+                <h1 className="font-serif text-2xl sm:text-[28px] font-normal tracking-tight text-[#F2F0EB] group-hover:text-white transition-colors">
+                  {activeCourse.title}
+                </h1>
+              </Link>
+              <p className="text-[10px] sm:text-[11px] font-mono tracking-[0.2em] uppercase text-[#D95338]">
                 {activeCourse.subtitle}
                 {activeCourse.japaneseTag
                   ? ` / ${activeCourse.japaneseTag}`
                   : ""}
               </p>
-              <p className="text-[11px] font-mono text-[#A6A49E] mt-1 tracking-wider">
-                {activeCourse.year} · {activeCourse.durationHours} HRS ·{" "}
+              <p className="text-[11px] font-mono text-[#A6A49E] tracking-wider">
+                {activeCourse.year} · ★ {activeCourse.rating.toFixed(2)} (
+                {activeCourse.ratingCount.toLocaleString()}) ·{" "}
                 {activeCourse.priceUSD === 0
                   ? "FREE"
                   : `$${activeCourse.priceUSD}`}
               </p>
-            </button>
+            </div>
 
             <button
               type="button"
@@ -284,6 +302,19 @@ export default function FrontPage() {
             </button>
           </div>
         )}
+
+        {/* Mobile Quick Links */}
+        <div className="md:hidden flex items-center gap-3 mt-5 text-[10px] font-mono tracking-[0.14em] uppercase text-[#A4A29C]">
+          <Link href="/catalog" className="border border-white/25 px-2.5 py-1 hover:text-white">
+            CATALOG
+          </Link>
+          <Link href="/recommend" className="border border-white/25 px-2.5 py-1 hover:text-white">
+            RECOMMEND
+          </Link>
+          <Link href="/roadmap" className="border border-white/25 px-2.5 py-1 hover:text-white">
+            ROADMAP
+          </Link>
+        </div>
       </main>
 
       {/* ================================================================ */}
